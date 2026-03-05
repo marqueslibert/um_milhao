@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Média e Evento</title>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+body{
+font-family: Arial;
+background:#f4f6f9;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+max-width:600px;
+width:100%;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2{margin-top:0;}
+
+button{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{background:#45a049;}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+}
+
+.resultado{
+margin-top:15px;
+font-weight:bold;
+}
+
+hr{margin:30px 0;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>1️⃣ Calcular Média de Planilha</h2>
+
+<input type="file" id="upload" accept=".xlsx,.ods">
+
+<button id="btnCalcular" onclick="calcularMediaExcel()">
+Calcular Média
+</button>
+
+<div class="resultado" id="resultado"></div>
+
+<hr>
+
+<h2>2️⃣ Executar Tarefa quando Evento ocorrer</h2>
+
+<button onclick="executarTarefa()">
+Executar tarefa
+</button>
+
+<div class="resultado">
+Tarefa executada <span id="contador">0</span> vezes
+</div>
+
+</div>
+
+<script>
+let contador = 0;
+
+function executarTarefa(){
+    contador++;
+    document.getElementById("contador").innerText = contador;
+}
+
+function calcularMediaExcel(){
+    const fileInput = document.getElementById("upload");
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert("Selecione um arquivo primeiro.");
+        return;
+    }
+
+    const btn = document.getElementById("btnCalcular");
+    btn.disabled = true;              // desativa botão
+    btn.innerText = "Calculando, aguarde..."; // muda texto
+
+    setTimeout(()=>{  // para atualizar a interface antes do cálculo pesado
+        const reader = new FileReader();
+
+        reader.onload = function(e){
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data,{type:"array"});
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const linhas = XLSX.utils.sheet_to_json(sheet,{header:1});
+
+            let soma = 0;
+            let quantidade = 0;
+
+            for(let i=0;i<linhas.length;i++){
+                if(linhas[i][0] !== undefined){
+                    soma += parseFloat(linhas[i][0]);
+                    quantidade++;
+                }
+            }
+
+            let media = soma / quantidade;
+
+            document.getElementById("resultado").innerText =
+            "Média calculada: " + media.toFixed(4) +
+            " (de " + quantidade + " valores)";
+
+            btn.disabled = false;
+            btn.innerText = "Calcular Média"; // volta texto
+        };
+
+        reader.readAsArrayBuffer(file);
+    }, 50);
+}
+</script>
+
+</body>
+</html>
